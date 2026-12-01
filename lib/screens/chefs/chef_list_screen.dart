@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/breakpoints.dart';
+import '../../core/exceptions.dart';
 import '../../models/chef.dart';
 import '../../models/chef_query.dart';
 import '../../state/chef_list_notifier.dart';
@@ -56,6 +57,63 @@ class _ChefListScreenState extends State<ChefListScreen> {
     context.go(uri.toString());
   }
 
+  void _showErrorSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ),
+    );
+  }
+
+  Future<void> _handleSoftDelete(ChefListNotifier notifier, int id) async {
+    try {
+      await notifier.softDelete(id);
+    } on EntityInUseException catch (e) {
+      _showErrorSnackBar(e.message);
+    }
+  }
+
+  Future<void> _handleHardDelete(ChefListNotifier notifier, Chef chef) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Удалить безвозвратно?'),
+        content: Text(
+          'Карточка шеф-повара «${chef.fullName}» будет удалена навсегда без возможности восстановления.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Удалить навсегда'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      try {
+        await notifier.hardDelete(chef.id);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Шеф-повар «${chef.fullName}» удалён')),
+          );
+        }
+      } on EntityInUseException catch (e) {
+        _showErrorSnackBar(e.message);
+      }
+    }
+  }
+
   Future<void> _confirmBulkDelete(ChefListNotifier notifier) async {
     final count = notifier.selected.length;
     final confirmed = await showDialog<bool>(
@@ -77,7 +135,16 @@ class _ChefListScreenState extends State<ChefListScreen> {
     );
 
     if (confirmed == true && mounted) {
-      await notifier.deleteSelected();
+      try {
+        final deleted = await notifier.deleteSelected();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Перенесено в архив: $deleted')),
+          );
+        }
+      } on EntityInUseException catch (e) {
+        _showErrorSnackBar(e.message);
+      }
     }
   }
 
@@ -91,6 +158,14 @@ class _ChefListScreenState extends State<ChefListScreen> {
       appBar: AppBar(
         title: const Text('Шеф-повара ресторана'),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.icon(
+              onPressed: () => context.push('/chefs/new'),
+              icon: const Icon(Icons.person_add_alt_1),
+              label: const Text('Новый шеф-повар'),
+            ),
+          ),
           IconButton(
             tooltip: 'Имитировать ошибку загрузки',
             icon: const Icon(Icons.bug_report_outlined),
@@ -115,10 +190,20 @@ class _ChefListScreenState extends State<ChefListScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('Выбрано: ${notifier.selected.length}'),
-                  FilledButton.icon(
-                    onPressed: () => _confirmBulkDelete(notifier),
-                    icon: const Icon(Icons.archive_outlined),
-                    label: const Text('В архив выбранных'),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: notifier.clearSelection,
+                        child: const Text('Снять выделение'),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.icon(
+                        onPressed: () => _confirmBulkDelete(notifier),
+                        icon: const Icon(Icons.archive_outlined),
+                        label: const Text('В архив выбранных'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -277,12 +362,26 @@ class _ChefListScreenState extends State<ChefListScreen> {
         TableColumnSpec<Chef>(
           label: 'Шеф-повар',
           sortField: 'fullName',
-          build: (c) => Text(
-            c.fullName,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              decoration: c.isDeleted ? TextDecoration.lineThrough : null,
-            ),
+          build: (c) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  c.fullName,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    decoration: c.isDeleted ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+              ),
+              if (c.isDeleted) ...[
+                const SizedBox(width: 6),
+                const Chip(
+                  label: Text('Архив', style: TextStyle(fontSize: 11)),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ],
           ),
         ),
         TableColumnSpec<Chef>(
@@ -315,11 +414,16 @@ class _ChefListScreenState extends State<ChefListScreen> {
           icon: const Icon(Icons.visibility_outlined),
           onPressed: () => context.push('/chefs/${chef.id}'),
         ),
+        IconButton(
+          tooltip: 'Редактировать',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => context.push('/chefs/${chef.id}/edit'),
+        ),
         if (!chef.isDeleted)
           IconButton(
             tooltip: 'В архив',
             icon: const Icon(Icons.archive_outlined),
-            onPressed: () => notifier.softDelete(chef.id),
+            onPressed: () => _handleSoftDelete(notifier, chef.id),
           )
         else ...[
           IconButton(
@@ -333,7 +437,7 @@ class _ChefListScreenState extends State<ChefListScreen> {
               Icons.delete_forever,
               color: Theme.of(context).colorScheme.error,
             ),
-            onPressed: () => notifier.hardDelete(chef.id),
+            onPressed: () => _handleHardDelete(notifier, chef),
           ),
         ],
       ],
@@ -350,18 +454,64 @@ class _ChefListScreenState extends State<ChefListScreen> {
         final chef = items[index];
         final region = notifier.regionById(chef.specialtyRegionId);
         return Card(
-          child: ListTile(
+          color: chef.isDeleted
+              ? Theme.of(context)
+                  .colorScheme
+                  .errorContainer
+                  .withValues(alpha: 0.2)
+              : null,
+          child: InkWell(
             onTap: () => context.push('/chefs/${chef.id}'),
-            leading: const CircleAvatar(child: Icon(Icons.soup_kitchen)),
-            title: Text(
-              chef.fullName,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const CircleAvatar(child: Icon(Icons.soup_kitchen)),
+                    title: Text(
+                      chef.fullName,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      '${chef.rank} • ${chef.hometown}\n${region?.name ?? ''} • Стаж: ${chef.experienceYears} лет',
+                    ),
+                    isThreeLine: true,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => context.push('/chefs/${chef.id}/edit'),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Изменить'),
+                      ),
+                      const SizedBox(width: 8),
+                      if (!chef.isDeleted)
+                        TextButton.icon(
+                          onPressed: () => _handleSoftDelete(notifier, chef.id),
+                          icon: const Icon(Icons.archive_outlined, size: 18),
+                          label: const Text('В архив'),
+                        )
+                      else ...[
+                        TextButton.icon(
+                          onPressed: () => notifier.restore(chef.id),
+                          icon: const Icon(Icons.restore, size: 18),
+                          label: const Text('Восстановить'),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => _handleHardDelete(notifier, chef),
+                          icon: const Icon(Icons.delete_forever, size: 18),
+                          label: const Text('Удалить'),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-            subtitle: Text(
-              '${chef.rank} • ${chef.hometown}\n${region?.name ?? ''} • Стаж: ${chef.experienceYears} лет',
-            ),
-            isThreeLine: true,
-            trailing: const Icon(Icons.chevron_right),
           ),
         );
       },

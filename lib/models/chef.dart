@@ -42,4 +42,28 @@ class Chef {
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'fullName': fullName,
+        'hometown': hometown,
+        'specialtyRegionId': specialtyRegionId,
+        'rank': rank,
+        'experienceYears': experienceYears,
+        'bio': bio,
+        'deletedAt': deletedAt?.toIso8601String(),
+      };
+
+  factory Chef.fromJson(Map<String, dynamic> json) => Chef(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        fullName: json['fullName'] as String? ?? '',
+        hometown: json['hometown'] as String? ?? '',
+        specialtyRegionId: (json['specialtyRegionId'] as num?)?.toInt() ?? 1,
+        rank: json['rank'] as String? ?? '',
+        experienceYears: (json['experienceYears'] as num?)?.toInt() ?? 0,
+        bio: json['bio'] as String? ?? '',
+        deletedAt: json['deletedAt'] == null
+            ? null
+            : DateTime.tryParse(json['deletedAt'] as String),
+      );
 }

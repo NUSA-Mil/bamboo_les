@@ -1,15 +1,30 @@
+import '../core/exceptions.dart';
 import '../data/seed_data.dart';
 import '../models/chef.dart';
 import '../models/chef_query.dart';
+import '../models/dish.dart';
 import '../models/page_result.dart';
 import 'chef_repository.dart';
 
 class InMemoryChefRepository implements ChefRepository {
   final List<Chef> _chefs = [...seedChefs];
+  final List<Dish> Function()? _dishesProvider;
+
+  InMemoryChefRepository({
+    List<Dish> Function()? dishesProvider,
+  }) : _dishesProvider = dishesProvider;
 
   @override
-  List<Chef> getAllSync() =>
-      List.unmodifiable(_chefs.where((c) => !c.isDeleted));
+  List<Chef> getAllSync({bool includeDeleted = false}) =>
+      List.unmodifiable(_chefs.where((c) => includeDeleted || !c.isDeleted));
+
+  @override
+  Chef? findByIdSync(int id) {
+    for (final chef in _chefs) {
+      if (chef.id == id) return chef;
+    }
+    return null;
+  }
 
   @override
   Future<PageResult<Chef>> find(ChefQuery q) async {
@@ -17,7 +32,6 @@ class InMemoryChefRepository implements ChefRepository {
 
     var rows = _chefs.where((c) => q.includeDeleted || !c.isDeleted).toList();
 
-    // Поиск по ФИО, родному городу/провинции и разряду
     if (q.search.trim().isNotEmpty) {
       final needle = q.search.trim().toLowerCase();
       rows = rows
@@ -30,21 +44,18 @@ class InMemoryChefRepository implements ChefRepository {
           .toList();
     }
 
-    // Фильтр по региону специализации
     if (q.specialtyRegionId != null) {
       rows = rows
           .where((c) => c.specialtyRegionId == q.specialtyRegionId)
           .toList();
     }
 
-    // Фильтр по минимальному стажу
     if (q.minExperience != null) {
       rows = rows
           .where((c) => c.experienceYears >= q.minExperience!)
           .toList();
     }
 
-    // Сортировка по 3+ полям: fullName, hometown, experience, rank
     rows.sort((a, b) {
       final result = switch (q.sortField) {
         'experience' => a.experienceYears.compareTo(b.experienceYears),
@@ -72,14 +83,57 @@ class InMemoryChefRepository implements ChefRepository {
   @override
   Future<Chef?> findById(int id) async {
     await Future.delayed(const Duration(milliseconds: 120));
-    for (final chef in _chefs) {
-      if (chef.id == id) return chef;
+    return findByIdSync(id);
+  }
+
+  @override
+  Future<Chef> save(Chef chef) async {
+    await Future.delayed(const Duration(milliseconds: 140));
+
+    if (chef.id == 0) {
+      final nextId = _chefs.isEmpty
+          ? 1
+          : _chefs.map((c) => c.id).reduce((a, b) => a > b ? a : b) + 1;
+      final created = Chef(
+        id: nextId,
+        fullName: chef.fullName.trim(),
+        hometown: chef.hometown.trim(),
+        specialtyRegionId: chef.specialtyRegionId,
+        rank: chef.rank.trim(),
+        experienceYears: chef.experienceYears,
+        bio: chef.bio.trim(),
+      );
+      _chefs.add(created);
+      return created;
     }
-    return null;
+
+    final idx = _chefs.indexWhere((c) => c.id == chef.id);
+    if (idx == -1) throw StateError('Шеф-повар #${chef.id} не найден');
+    final updated = chef.copyWith(
+      fullName: chef.fullName.trim(),
+      hometown: chef.hometown.trim(),
+      specialtyRegionId: chef.specialtyRegionId,
+      rank: chef.rank.trim(),
+      experienceYears: chef.experienceYears,
+      bio: chef.bio.trim(),
+    );
+    _chefs[idx] = updated;
+    return updated;
+  }
+
+  void _ensureCanDelete(int chefId) {
+    final dishesCount =
+        _dishesProvider?.call().where((d) => d.chefId == chefId).length ?? 0;
+    if (dishesCount > 0) {
+      throw EntityInUseException(
+        'Невозможно удалить шеф-повара: за ним закреплены блюда в меню ($dishesCount шт.).',
+      );
+    }
   }
 
   @override
   Future<void> softDelete(int id) async {
+    _ensureCanDelete(id);
     final i = _chefs.indexWhere((c) => c.id == id);
     if (i == -1) throw StateError('Шеф-повар #$id не найден');
     _chefs[i] = _chefs[i].copyWith(deletedAt: DateTime.now());
@@ -87,6 +141,7 @@ class InMemoryChefRepository implements ChefRepository {
 
   @override
   Future<void> hardDelete(int id) async {
+    _ensureCanDelete(id);
     _chefs.removeWhere((c) => c.id == id);
   }
 
@@ -99,6 +154,9 @@ class InMemoryChefRepository implements ChefRepository {
 
   @override
   Future<int> deleteMany(List<int> ids) async {
+    for (final id in ids) {
+      _ensureCanDelete(id);
+    }
     var count = 0;
     for (final id in ids) {
       final i = _chefs.indexWhere((c) => c.id == id && !c.isDeleted);

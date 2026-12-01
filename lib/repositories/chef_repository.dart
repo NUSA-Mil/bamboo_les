@@ -3,9 +3,12 @@ import '../models/chef_query.dart';
 import '../models/page_result.dart';
 
 abstract interface class ChefRepository {
-  List<Chef> getAllSync();
+  List<Chef> getAllSync({bool includeDeleted = false});
+  Chef? findByIdSync(int id);
+
   Future<PageResult<Chef>> find(ChefQuery query);
   Future<Chef?> findById(int id);
+  Future<Chef> save(Chef chef);
 
   Future<void> softDelete(int id);
   Future<void> hardDelete(int id);

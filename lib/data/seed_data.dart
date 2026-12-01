@@ -1,5 +1,7 @@
 import '../models/chef.dart';
+import '../models/club_member.dart';
 import '../models/dish.dart';
+import '../models/ingredient.dart';
 import '../models/region.dart';
 
 const List<CuisineRegion> seedRegions = [
@@ -75,6 +77,27 @@ const List<CuisineRegion> seedRegions = [
     description:
         'Кухня Великого шёлкового пути: баранина на углях с зирой, тянутая лапша лагман, пряный цомянь и лепёшки из тандыра.',
   ),
+];
+
+const List<Ingredient> seedIngredients = [
+  Ingredient(id: 1, name: 'Свиная вырезка', chineseName: '猪里脊', category: 'Мясо и птица'),
+  Ingredient(id: 2, name: 'Куриное филе', chineseName: '鸡胸肉', category: 'Мясо и птица'),
+  Ingredient(id: 3, name: 'Говяжья вырезка', chineseName: '牛里脊', category: 'Мясо и птица'),
+  Ingredient(id: 4, name: 'Баранина (мякоть)', chineseName: '羊肉', category: 'Мясо и птица'),
+  Ingredient(id: 5, name: 'Тигровые креветки', chineseName: '大虾', category: 'Морепродукты', isAllergen: true),
+  Ingredient(id: 6, name: 'Утка пекинская (тушка)', chineseName: '北京鸭', category: 'Мясо и птица'),
+  Ingredient(id: 7, name: 'Картофельный крахмал', chineseName: '土豆淀粉', category: 'Бакалея'),
+  Ingredient(id: 8, name: 'Сычуаньский перец хуацзяо', chineseName: '花椒', category: 'Специи и соусы'),
+  Ingredient(id: 9, name: 'Бобовая паста доубаньцзян', chineseName: '豆瓣酱', category: 'Специи и соусы', isAllergen: true),
+  Ingredient(id: 10, name: 'Шёлковый тофу', chineseName: '嫩豆腐', category: 'Бакалея', isAllergen: true),
+  Ingredient(id: 11, name: 'Жареный арахис', chineseName: '花生米', category: 'Бакалея', isAllergen: true),
+  Ingredient(id: 12, name: 'Чёрный рисовый уксус', chineseName: '镇江香醋', category: 'Специи и соусы'),
+  Ingredient(id: 13, name: 'Кунжутное масло', chineseName: '香油', category: 'Специи и соусы', isAllergen: true),
+  Ingredient(id: 14, name: 'Свежие огурцы', chineseName: '黄瓜', category: 'Овощи и грибы'),
+  Ingredient(id: 15, name: 'Баклажаны', chineseName: '茄子', category: 'Овощи и грибы'),
+  Ingredient(id: 16, name: 'Древесные грибы муэр', chineseName: '黑木耳', category: 'Овощи и грибы'),
+  Ingredient(id: 17, name: 'Пшеничная лапша тянутая', chineseName: '拉面', category: 'Бакалея', isAllergen: true),
+  Ingredient(id: 18, name: 'Перец чили сушёный', chineseName: '干辣椒', category: 'Специи и соусы'),
 ];
 
 const List<Chef> seedChefs = [
@@ -162,7 +185,6 @@ const List<Chef> seedChefs = [
 ];
 
 const List<Dish> seedDishes = [
-  // --- 1. Дунбэйская / Харбинская (regionId: 1) ---
   Dish(
     id: 1,
     articleCode: 'DB-001',
@@ -176,6 +198,11 @@ const List<Dish> seedDishes = [
     weightGrams: 450,
     description:
         'Визитная карточка Харбина: тонкие ломтики свиной вырезки в хрустящем картофельном кляре под янтарным кисло-сладким соусом с имбирём и кинзой.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 1, amount: 260, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 7, amount: 90, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 12, amount: 35, unit: MeasureUnit.milliliters),
+    ],
   ),
   Dish(
     id: 2,
@@ -190,6 +217,11 @@ const List<Dish> seedDishes = [
     weightGrams: 420,
     description:
         'Широкая прозрачная лапша из картофельного крахмала с огурцом, морковью, пекинской капустой, кинзой и кунжутно-чесночной заправкой.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 7, amount: 140, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 14, amount: 110, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 13, amount: 20, unit: MeasureUnit.milliliters),
+    ],
   ),
   Dish(
     id: 3,
@@ -205,6 +237,10 @@ const List<Dish> seedDishes = [
     isVegetarian: true,
     description:
         '«Три земные свежести» — обжаренные на сильном огне баклажаны, картофель и сладкий зелёный перец в глянцевом чесночно-соевом соусе.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 15, amount: 220, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 7, amount: 30, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 4,
@@ -219,9 +255,11 @@ const List<Dish> seedDishes = [
     weightGrams: 360,
     description:
         'Сочные отварные пельмени ручной лепки по северо-восточному рецепту, подаются с чёрным рисовым уксусом и чесночным маслом.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 1, amount: 180, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 12, amount: 25, unit: MeasureUnit.milliliters),
+    ],
   ),
-
-  // --- 2. Сычуаньская (regionId: 2) ---
   Dish(
     id: 5,
     articleCode: 'SC-001',
@@ -235,6 +273,12 @@ const List<Dish> seedDishes = [
     weightGrams: 380,
     description:
         'Кубики куриного филе, обжаренные в воке с жареным арахисом, сушёным чили, луком-пореем и сычуаньским перцем.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 2, amount: 220, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 11, amount: 55, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 8, amount: 1, unit: MeasureUnit.teaspoons),
+      DishIngredientItem(ingredientId: 18, amount: 15, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 6,
@@ -249,6 +293,12 @@ const List<Dish> seedDishes = [
     weightGrams: 400,
     description:
         'Нежный шёлковый тофу в густом пряном соусе на основе ферментированной пасты доубаньцзян с рубленой говядиной и перцем хуацзяо.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 10, amount: 250, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 3, amount: 80, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 9, amount: 2, unit: MeasureUnit.tablespoons),
+      DishIngredientItem(ingredientId: 8, amount: 1, unit: MeasureUnit.teaspoons),
+    ],
   ),
   Dish(
     id: 7,
@@ -264,6 +314,11 @@ const List<Dish> seedDishes = [
     isVegetarian: true,
     description:
         'Хрустящие свежие огурцы в маринаде из чёрного уксуса, кунжутного масла, дробленого чеснока и масла чили.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 14, amount: 210, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 12, amount: 20, unit: MeasureUnit.milliliters),
+      DishIngredientItem(ingredientId: 13, amount: 15, unit: MeasureUnit.milliliters),
+    ],
   ),
   Dish(
     id: 8,
@@ -278,9 +333,12 @@ const List<Dish> seedDishes = [
     weightGrams: 350,
     description:
         'Пшеничная лапша в орехово-кунжутном бульоне с пряным мясным фаршем, маринованной зеленью яцай и острым маслом.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 17, amount: 180, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 1, amount: 70, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 13, amount: 25, unit: MeasureUnit.milliliters),
+    ],
   ),
-
-  // --- 3. Кантонская / Гуандунская (regionId: 3) ---
   Dish(
     id: 9,
     articleCode: 'GD-001',
@@ -294,6 +352,10 @@ const List<Dish> seedDishes = [
     weightGrams: 220,
     description:
         'Классические кантонские димсамы в полупрозрачном крахмальном тесте с цельными тигровыми креветками и побегами бамбука.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 5, amount: 140, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 7, amount: 60, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 10,
@@ -308,6 +370,9 @@ const List<Dish> seedDishes = [
     weightGrams: 320,
     description:
         'Запечённая свиная шея в маринаде из соуса хойсин, ферментированного красного тофу и цветочного мёда.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 1, amount: 300, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 11,
@@ -322,9 +387,11 @@ const List<Dish> seedDishes = [
     weightGrams: 420,
     description:
         'Прозрачный курино-креветочный бульон с тонкими вонтонами, яичной лапшой и зелёным луком.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 5, amount: 110, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 17, amount: 120, unit: MeasureUnit.grams),
+    ],
   ),
-
-  // --- 4. Пекинская (regionId: 4) ---
   Dish(
     id: 12,
     articleCode: 'BJ-001',
@@ -338,6 +405,10 @@ const List<Dish> seedDishes = [
     weightGrams: 650,
     description:
         'Хрустящая карамелизованная утка из печи. Подаётся с тонкими паровыми блинчиками, соломкой огурца, луком-пореем и соусом тяньмяньцзян.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 6, amount: 500, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 14, amount: 80, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 13,
@@ -352,9 +423,12 @@ const List<Dish> seedDishes = [
     weightGrams: 410,
     description:
         'Упругая пшеничная лапша с обжаренным в сладкой бобовой пасте мясным соусом и семью видами свежих овощей.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 17, amount: 200, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 1, amount: 90, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 14, amount: 60, unit: MeasureUnit.grams),
+    ],
   ),
-
-  // --- 5. Хунаньская (regionId: 5) ---
   Dish(
     id: 14,
     articleCode: 'HN-001',
@@ -368,6 +442,10 @@ const List<Dish> seedDishes = [
     weightGrams: 370,
     description:
         'Тонко нарезанная грудинка, стремительно обжаренная в воке со свежим зелёным перцем чили, чесноком и ферментированными чёрными бобами.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 1, amount: 240, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 18, amount: 25, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 15,
@@ -382,9 +460,11 @@ const List<Dish> seedDishes = [
     weightGrams: 360,
     description:
         'Мраморная говядина в воке с острым квашеным перцем, имбирём и сельдереем.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 3, amount: 240, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 18, amount: 20, unit: MeasureUnit.grams),
+    ],
   ),
-
-  // --- 6. Шанхайская и Цзянсу (regionId: 6) ---
   Dish(
     id: 16,
     articleCode: 'SH-001',
@@ -398,6 +478,10 @@ const List<Dish> seedDishes = [
     weightGrams: 260,
     description:
         'Знаменитые шанхайские паровые пельмени с насыщенным горячим бульоном внутри, подаются с тонкой соломкой имбиря и чёрным уксусом.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 1, amount: 150, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 12, amount: 20, unit: MeasureUnit.milliliters),
+    ],
   ),
   Dish(
     id: 17,
@@ -412,6 +496,9 @@ const List<Dish> seedDishes = [
     weightGrams: 380,
     description:
         'Тающая во рту свиная грудинка, медленно томлёная в карамели, шаосинском вине, соевом соусе и бадьяне.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 1, amount: 310, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 18,
@@ -426,9 +513,10 @@ const List<Dish> seedDishes = [
     weightGrams: 390,
     description:
         'Рассыпчатый рис в воке с креветками, яйцом, зелёным горошком, ветчиной и зелёным луком.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 5, amount: 80, unit: MeasureUnit.grams),
+    ],
   ),
-
-  // --- 7. Фуцзяньская (regionId: 7) ---
   Dish(
     id: 19,
     articleCode: 'FJ-001',
@@ -442,6 +530,10 @@ const List<Dish> seedDishes = [
     weightGrams: 400,
     description:
         'Легендарный фуцзяньский деликатесный суп на наваристом золотистом бульоне с морским гребешком, грибами шиитаке, креветками и перепелиным яйцом.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 5, amount: 90, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 16, amount: 40, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 20,
@@ -456,9 +548,11 @@ const List<Dish> seedDishes = [
     weightGrams: 370,
     description:
         'Кусочки свинины с насечками, при жарке напоминающие плоды личи, в ароматном томатно-рисовом кисло-сладком соусе.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 1, amount: 230, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 7, amount: 50, unit: MeasureUnit.grams),
+    ],
   ),
-
-  // --- 8. Шаньдунская (regionId: 8) ---
   Dish(
     id: 21,
     articleCode: 'SD-001',
@@ -472,6 +566,9 @@ const List<Dish> seedDishes = [
     weightGrams: 720,
     description:
         'Цельный карп с хрустящей корочкой, поданный в форме прыгающей рыбы под густым кисло-сладким соусом.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 12, amount: 40, unit: MeasureUnit.milliliters),
+    ],
   ),
   Dish(
     id: 22,
@@ -487,9 +584,11 @@ const List<Dish> seedDishes = [
     isVegetarian: true,
     description:
         'Хрустящие чёрные древесные грибы в кунжутно-уксусной заправке с чесноком, свежей кинзой и сладким перцем.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 16, amount: 180, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 13, amount: 15, unit: MeasureUnit.milliliters),
+    ],
   ),
-
-  // --- 9. Синьцзянская / Уйгурская (regionId: 9) ---
   Dish(
     id: 23,
     articleCode: 'XJ-001',
@@ -503,6 +602,10 @@ const List<Dish> seedDishes = [
     weightGrams: 280,
     description:
         'Ароматные шпажки из молодой баранины, обжаренные на углях с щедрой посыпкой из кумина (зиры), кунжута и хлопьев чили.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 4, amount: 240, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 18, amount: 10, unit: MeasureUnit.grams),
+    ],
   ),
   Dish(
     id: 24,
@@ -517,5 +620,116 @@ const List<Dish> seedDishes = [
     weightGrams: 680,
     description:
         'Тушёная в пряном соусе курица с картофелем, сладким перцем и бадьяном, подаётся поверх широкой домашней лапши.',
+    recipeItems: [
+      DishIngredientItem(ingredientId: 2, amount: 320, unit: MeasureUnit.grams),
+      DishIngredientItem(ingredientId: 17, amount: 200, unit: MeasureUnit.grams),
+    ],
+  ),
+];
+
+final List<ClubMember> seedClubMembers = [
+  ClubMember(
+    id: 1,
+    fullName: 'Соколов Арсений Дмитриевич',
+    email: 'a.sokolov@example.ru',
+    phone: '+7 (916) 442-18-90',
+    favoriteRegionId: 1, // Харбинская кухня
+    card: ClubCard(
+      cardNumber: 'BF-1001',
+      tier: ClubTier.jade,
+      issuedAt: DateTime(2024, 3, 15),
+      expiresAt: DateTime(2028, 3, 15),
+    ),
+  ),
+  ClubMember(
+    id: 2,
+    fullName: 'Ким Екатерина Олеговна',
+    email: 'e.kim@example.ru',
+    phone: '+7 (903) 715-64-22',
+    favoriteRegionId: 2, // Сычуаньская
+    card: ClubCard(
+      cardNumber: 'BF-1002',
+      tier: ClubTier.gold,
+      issuedAt: DateTime(2025, 1, 10),
+      expiresAt: DateTime(2027, 1, 10),
+    ),
+  ),
+  ClubMember(
+    id: 3,
+    fullName: 'Морозов Илья Викторович',
+    email: 'i.morozov@example.ru',
+    phone: '+7 (926) 890-33-11',
+    favoriteRegionId: 3, // Кантонская
+    card: ClubCard(
+      cardNumber: 'BF-1003',
+      tier: ClubTier.bamboo,
+      issuedAt: DateTime(2025, 6, 1),
+      expiresAt: DateTime(2027, 6, 1),
+    ),
+  ),
+  ClubMember(
+    id: 4,
+    fullName: 'Волкова Анна Сергеевна',
+    email: 'a.volkova@example.ru',
+    phone: '+7 (985) 210-77-45',
+    favoriteRegionId: 6, // Шанхайская
+    card: ClubCard(
+      cardNumber: 'BF-1004',
+      tier: ClubTier.jade,
+      issuedAt: DateTime(2023, 11, 20),
+      expiresAt: DateTime(2028, 11, 20),
+    ),
+  ),
+  ClubMember(
+    id: 5,
+    fullName: 'Чжан Вэй',
+    email: 'wei.zhang@example.cn',
+    phone: '+7 (915) 602-88-14',
+    favoriteRegionId: 1, // Харбинская
+    card: ClubCard(
+      cardNumber: 'BF-1005',
+      tier: ClubTier.jade,
+      issuedAt: DateTime(2024, 5, 12),
+      expiresAt: DateTime(2029, 5, 12),
+    ),
+  ),
+  ClubMember(
+    id: 6,
+    fullName: 'Лебедев Максим Андреевич',
+    email: 'm.lebedev@example.ru',
+    phone: '+7 (977) 340-19-08',
+    favoriteRegionId: 9, // Синьцзянская
+    card: ClubCard(
+      cardNumber: 'BF-1006',
+      tier: ClubTier.gold,
+      issuedAt: DateTime(2025, 2, 14),
+      expiresAt: DateTime(2027, 2, 14),
+    ),
+  ),
+  ClubMember(
+    id: 7,
+    fullName: 'Орлова Дарья Николаевна',
+    email: 'd.orlova@example.ru',
+    phone: '+7 (905) 991-45-67',
+    favoriteRegionId: 4, // Пекинская
+    card: ClubCard(
+      cardNumber: 'BF-1007',
+      tier: ClubTier.bamboo,
+      issuedAt: DateTime(2024, 2, 1),
+      expiresAt: DateTime(2025, 2, 1), // Истёкшая карта для проверки фильтра/статуса
+    ),
+  ),
+  ClubMember(
+    id: 8,
+    fullName: 'Громов Тимур Русланович',
+    email: 't.gromov@example.ru',
+    phone: '+7 (964) 512-90-34',
+    favoriteRegionId: 5, // Хунаньская
+    card: ClubCard(
+      cardNumber: 'BF-1008',
+      tier: ClubTier.gold,
+      issuedAt: DateTime(2025, 9, 5),
+      expiresAt: DateTime(2027, 9, 5),
+    ),
   ),
 ];

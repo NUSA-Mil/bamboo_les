@@ -57,45 +57,54 @@ class EntityTable<T> extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.vertical,
+        return Scrollbar(
+          thumbVisibility: true,
           child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: DataTable(
-                showCheckboxColumn: hasSelection,
-                sortColumnIndex: _sortColumnIndex,
-                sortAscending: sortAscending,
-                onSelectAll:
-                    onToggleSelectAll != null ? (_) => onToggleSelectAll!() : null,
-                headingRowColor: WidgetStatePropertyAll(
-                  theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+            scrollDirection: Axis.vertical,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                child: DataTable(
+                  showCheckboxColumn: hasSelection,
+                  horizontalMargin: 16,
+                  columnSpacing: 20,
+                  dataRowMinHeight: 52,
+                  dataRowMaxHeight: 64,
+                  sortColumnIndex: _sortColumnIndex,
+                  sortAscending: sortAscending,
+                  onSelectAll: onToggleSelectAll != null
+                      ? (_) => onToggleSelectAll!()
+                      : null,
+                  headingRowColor: WidgetStatePropertyAll(
+                    theme.colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.5),
+                  ),
+                  columns: [
+                    for (final col in columns)
+                      DataColumn(
+                        label: Text(
+                          col.label,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        numeric: col.numeric,
+                        onSort: (col.sortField != null && onSort != null)
+                            ? (_, _) => onSort!(col.sortField!)
+                            : null,
+                      ),
+                    if (actions != null)
+                      const DataColumn(
+                        label: Text(
+                          'Действия',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                  ],
+                  rows: [
+                    for (final item in items)
+                      _buildRow(context, theme, item, hasSelection),
+                  ],
                 ),
-                columns: [
-                  for (final col in columns)
-                    DataColumn(
-                      label: Text(
-                        col.label,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      numeric: col.numeric,
-                      onSort: (col.sortField != null && onSort != null)
-                          ? (_, _) => onSort!(col.sortField!)
-                          : null,
-                    ),
-                  if (actions != null)
-                    const DataColumn(
-                      label: Text(
-                        'Действия',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                ],
-                rows: [
-                  for (final item in items)
-                    _buildRow(context, theme, item, hasSelection),
-                ],
               ),
             ),
           ),

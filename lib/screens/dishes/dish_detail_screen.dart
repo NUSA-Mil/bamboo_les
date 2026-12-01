@@ -6,6 +6,7 @@ import '../../models/chef.dart';
 import '../../models/dish.dart';
 import '../../repositories/chef_repository.dart';
 import '../../repositories/dish_repository.dart';
+import '../../repositories/ingredient_repository.dart';
 import '../../state/dish_list_notifier.dart';
 import '../../widgets/state_views.dart';
 
@@ -55,6 +56,7 @@ class _DishDetailScreenState extends State<DishDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final dishRepo = context.read<DishRepository>();
+    final ingredientRepo = context.read<IngredientRepository>();
     final notifier = context.read<DishListNotifier>();
 
     return Scaffold(
@@ -71,6 +73,17 @@ class _DishDetailScreenState extends State<DishDetailScreen> {
           },
         ),
         title: Text(_dish?.title ?? 'Карточка блюда'),
+        actions: [
+          if (_dish != null)
+            IconButton(
+              tooltip: 'Редактировать блюдо',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () async {
+                await context.push('/dishes/${_dish!.id}/edit');
+                if (mounted) _loadData();
+              },
+            ),
+        ],
       ),
       body: _loading
           ? const LoadingStateView()
@@ -80,7 +93,13 @@ class _DishDetailScreenState extends State<DishDetailScreen> {
                   subtitle: 'Возможно, позиция была удалена навсегда.',
                   onResetFilters: () => context.go('/dishes'),
                 )
-              : _buildContent(context, _dish!, dishRepo, notifier),
+              : _buildContent(
+                  context,
+                  _dish!,
+                  dishRepo,
+                  ingredientRepo,
+                  notifier,
+                ),
     );
   }
 
@@ -88,6 +107,7 @@ class _DishDetailScreenState extends State<DishDetailScreen> {
     BuildContext context,
     Dish dish,
     DishRepository dishRepo,
+    IngredientRepository ingredientRepo,
     DishListNotifier notifier,
   ) {
     final region = dishRepo.findRegionById(dish.regionId);
@@ -176,6 +196,31 @@ class _DishDetailScreenState extends State<DishDetailScreen> {
                     ],
                   ),
                   const Divider(height: 32),
+                  Text(
+                    'Техкарта / Состав блюда (${dish.recipeItems.length})',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (dish.recipeItems.isEmpty)
+                    const Text('Состав ингредиентов не заполнен.')
+                  else
+                    for (final item in dish.recipeItems)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.eco_outlined, size: 20),
+                        title: Text(
+                          ingredientRepo.findByIdSync(item.ingredientId)?.name ??
+                              'Ингредиент #${item.ingredientId}',
+                        ),
+                        trailing: Text(
+                          '${item.amount} ${item.unit.label}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                  const Divider(height: 32),
                   if (region != null) ...[
                     Text(
                       'Региональная традиция: ${region.name} (${region.chineseName})',
@@ -208,6 +253,14 @@ class _DishDetailScreenState extends State<DishDetailScreen> {
                     spacing: 12,
                     runSpacing: 12,
                     children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () async {
+                          await context.push('/dishes/${dish.id}/edit');
+                          if (mounted) _loadData();
+                        },
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Редактировать'),
+                      ),
                       if (!dish.isDeleted)
                         OutlinedButton.icon(
                           onPressed: () async {

@@ -133,6 +133,14 @@ class _DishListScreenState extends State<DishListScreen> {
       appBar: AppBar(
         title: const Text('Меню ресторана «Бамбуковый Лес»'),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.icon(
+              onPressed: () => context.push('/dishes/new'),
+              icon: const Icon(Icons.add),
+              label: const Text('Новое блюдо'),
+            ),
+          ),
           IconButton(
             tooltip: 'Имитировать ошибку загрузки',
             icon: const Icon(Icons.bug_report_outlined),
@@ -437,46 +445,51 @@ class _DishListScreenState extends State<DishListScreen> {
         TableColumnSpec<Dish>(
           label: 'Блюдо',
           sortField: 'title',
-          build: (d) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      d.title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        decoration:
-                            d.isDeleted ? TextDecoration.lineThrough : null,
+          build: (d) => ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 260),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        d.title,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          decoration:
+                              d.isDeleted ? TextDecoration.lineThrough : null,
+                        ),
                       ),
                     ),
-                  ),
-                  if (d.isVegetarian) ...[
-                    const SizedBox(width: 6),
-                    const Tooltip(
-                      message: 'Вегетарианское блюдо',
-                      child: Icon(Icons.eco, size: 16, color: Colors.green),
-                    ),
+                    if (d.isVegetarian) ...[
+                      const SizedBox(width: 6),
+                      const Tooltip(
+                        message: 'Вегетарианское блюдо',
+                        child: Icon(Icons.eco, size: 16, color: Colors.green),
+                      ),
+                    ],
+                    if (d.isDeleted) ...[
+                      const SizedBox(width: 6),
+                      const Chip(
+                        label: Text('Архив', style: TextStyle(fontSize: 11)),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
                   ],
-                  if (d.isDeleted) ...[
-                    const SizedBox(width: 6),
-                    const Chip(
-                      label: Text('Архив', style: TextStyle(fontSize: 11)),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ],
-                ],
-              ),
-              Text(
-                d.originalTitle,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
-            ],
+                ),
+                Text(
+                  d.originalTitle,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
           ),
         ),
         TableColumnSpec<Dish>(
@@ -516,6 +529,11 @@ class _DishListScreenState extends State<DishListScreen> {
           tooltip: 'Карточка блюда',
           icon: const Icon(Icons.visibility_outlined),
           onPressed: () => context.push('/dishes/${dish.id}'),
+        ),
+        IconButton(
+          tooltip: 'Редактировать',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => context.push('/dishes/${dish.id}/edit'),
         ),
         if (!dish.isDeleted)
           IconButton(
@@ -580,7 +598,7 @@ class _DishListScreenState extends State<DishListScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${dish.articleCode} •${dish.title}',
+                              '${dish.articleCode} • ${dish.title}',
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
@@ -626,6 +644,13 @@ class _DishListScreenState extends State<DishListScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
+                      TextButton.icon(
+                        onPressed: () =>
+                            context.push('/dishes/${dish.id}/edit'),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Изменить'),
+                      ),
+                      const SizedBox(width: 8),
                       if (!dish.isDeleted)
                         TextButton.icon(
                           onPressed: () => notifier.softDelete(dish.id),

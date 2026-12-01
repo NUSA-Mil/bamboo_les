@@ -96,6 +96,18 @@ class ChefListNotifier extends ChangeNotifier {
     await load();
   }
 
+  void clearSelection() {
+    if (_selected.isEmpty) return;
+    _selected.clear();
+    _safeNotify();
+  }
+
+  Future<Chef> save(Chef chef) async {
+    final saved = await _chefRepository.save(chef);
+    await load();
+    return saved;
+  }
+
   Future<void> hardDelete(int id) async {
     await _chefRepository.hardDelete(id);
     _selected.remove(id);

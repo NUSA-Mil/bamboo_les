@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/exceptions.dart';
 import '../../models/chef.dart';
 import '../../models/dish.dart';
 import '../../repositories/chef_repository.dart';
 import '../../repositories/dish_repository.dart';
+import '../../state/chef_list_notifier.dart';
 import '../../widgets/state_views.dart';
 
 class ChefDetailScreen extends StatefulWidget {
@@ -53,6 +55,7 @@ class _ChefDetailScreenState extends State<ChefDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final dishRepo = context.read<DishRepository>();
+    final notifier = context.read<ChefListNotifier>();
 
     return Scaffold(
       appBar: AppBar(
@@ -68,6 +71,17 @@ class _ChefDetailScreenState extends State<ChefDetailScreen> {
           },
         ),
         title: Text(_chef?.fullName ?? 'Карточка шеф-повара'),
+        actions: [
+          if (_chef != null)
+            IconButton(
+              tooltip: 'Редактировать шеф-повара',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () async {
+                await context.push('/chefs/${_chef!.id}/edit');
+                if (mounted) _loadData();
+              },
+            ),
+        ],
       ),
       body: _loading
           ? const LoadingStateView()
@@ -76,7 +90,7 @@ class _ChefDetailScreenState extends State<ChefDetailScreen> {
                   title: 'Шеф-повар не найден',
                   onResetFilters: () => context.go('/chefs'),
                 )
-              : _buildContent(context, _chef!, dishRepo),
+              : _buildContent(context, _chef!, dishRepo, notifier),
     );
   }
 
@@ -84,6 +98,7 @@ class _ChefDetailScreenState extends State<ChefDetailScreen> {
     BuildContext context,
     Chef chef,
     DishRepository dishRepo,
+    ChefListNotifier notifier,
   ) {
     final region = dishRepo.findRegionById(chef.specialtyRegionId);
     final theme = Theme.of(context);
@@ -130,6 +145,11 @@ class _ChefDetailScreenState extends State<ChefDetailScreen> {
                           ],
                         ),
                       ),
+                      if (chef.isDeleted)
+                        Chip(
+                          backgroundColor: theme.colorScheme.errorContainer,
+                          label: const Text('В архиве'),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -181,6 +201,51 @@ class _ChefDetailScreenState extends State<ChefDetailScreen> {
                         ),
                         onTap: () => context.push('/dishes/${dish.id}'),
                       ),
+                  const SizedBox(height: 24),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () async {
+                          await context.push('/chefs/${chef.id}/edit');
+                          if (mounted) _loadData();
+                        },
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Редактировать'),
+                      ),
+                      if (!chef.isDeleted)
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            try {
+                              await notifier.softDelete(chef.id);
+                              await _loadData();
+                            } on EntityInUseException catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(e.message),
+                                    backgroundColor:
+                                        Theme.of(context).colorScheme.error,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.archive_outlined),
+                          label: const Text('Перевести в архив'),
+                        )
+                      else
+                        FilledButton.icon(
+                          onPressed: () async {
+                            await notifier.restore(chef.id);
+                            await _loadData();
+                          },
+                          icon: const Icon(Icons.restore),
+                          label: const Text('Вернуть в штат'),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),

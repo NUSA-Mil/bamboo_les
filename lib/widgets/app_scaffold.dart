@@ -23,11 +23,32 @@ class AppScaffold extends StatelessWidget {
       label: 'Шеф-повара',
       path: '/chefs',
     ),
+    (
+      icon: Icons.public_outlined,
+      selectedIcon: Icons.public,
+      label: 'Регионы',
+      path: '/regions',
+    ),
+    (
+      icon: Icons.eco_outlined,
+      selectedIcon: Icons.eco,
+      label: 'Ингредиенты',
+      path: '/ingredients',
+    ),
+    (
+      icon: Icons.card_membership_outlined,
+      selectedIcon: Icons.card_membership,
+      label: 'Клуб',
+      path: '/club',
+    ),
   ];
 
   int _selectedIndex(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
     if (location.startsWith('/chefs')) return 1;
+    if (location.startsWith('/regions')) return 2;
+    if (location.startsWith('/ingredients')) return 3;
+    if (location.startsWith('/club')) return 4;
     return 0;
   }
 

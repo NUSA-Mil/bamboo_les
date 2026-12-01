@@ -113,6 +113,12 @@ class DishListNotifier extends ChangeNotifier {
     await load();
   }
 
+  Future<Dish> save(Dish dish) async {
+    final saved = await _dishRepository.save(dish);
+    await load();
+    return saved;
+  }
+
   Future<void> hardDelete(int id) async {
     await _dishRepository.hardDelete(id);
     _selected.remove(id);
